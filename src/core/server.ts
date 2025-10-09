@@ -27,7 +27,7 @@ export class ColyseusServerEngine extends NodeEngine {
 
 		// filterBy allows us to call joinOrCreate and then hold one game per channel
 		// https://discuss.colyseus.io/topic/345/is-it-possible-to-run-joinorcreatebyid/3
-		this._colyseusServer!.define(GameName, StateHandlerRoom).filterBy(['channelId'])
+		this._colyseusServer!.define(GameName, StateHandlerRoom).filterBy(['guildId'])
 		logger.debug('defined room')
 	}
 

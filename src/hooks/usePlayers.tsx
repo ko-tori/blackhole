@@ -5,7 +5,7 @@ import { State } from '../entities/State.js'
 import { useDiscordSdk } from './useDiscordSdk.js'
 import { discordSdk } from './useDiscordSdk.js'
 import { Client, Room, getStateCallbacks } from 'colyseus.js'
-// import { getUserAvatarUrl, getUserDisplayName } from '../utils/discord.js'
+import { getUserAvatarUrl, getUserDisplayName } from '../utils/discord.js'
 import type { IColyseus, IGuildsMembersRead } from '../core/types.js'
 
 type TGameContext = { guildMember: IGuildsMembersRead | null } & Partial<IColyseus>
@@ -70,22 +70,25 @@ function useGameContextSetup() {
 		// Get the user's guild-specific avatar uri
 		// If none, fall back to the user profile avatar
 		// If no main avatar, use a default avatar
-		// const avatarUri = getUserAvatarUrl({
-		// 	guildMember,
-		// 	user: session!.user
-		// })
+		const avatarUri = getUserAvatarUrl({
+			guildMember,
+			user: session!.user
+		})
 
 		// Get the user's guild nickname. If none set, fall back to global_name, or username
 		// Note - this name is note guaranteed to be unique
-		// const name = getUserDisplayName({
-		// 	guildMember,
-		// 	user: session!.user
-		// })
+		const name = getUserDisplayName({
+			guildMember,
+			user: session!.user
+		})
 
 		// The second argument has to include for the room as well as the current player
 		const newRoom = await client.joinOrCreate<State>(GameName, {
-			channelId: discordSdk.channelId,
+			guildId: discordSdk.guildId,
+			roomName,
 			userId: session!.user.id,
+			name,
+			avatarUri
 		})
 
 		// Finally, we construct our authenticatedContext object to be consumed throughout the app

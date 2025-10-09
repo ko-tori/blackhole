@@ -12,7 +12,7 @@ export default {
 	watcher: {
 		ignore: ['src/app', 'src/components', 'src/hooks']
 	},
-	logger: {
-		level: 'debug' // This shows *all* the logs
-	}
+	// logger: {
+	// 	level: 'debug' // This shows *all* the logs
+	// }
 }

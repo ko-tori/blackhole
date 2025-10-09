@@ -1,6 +1,7 @@
 import { DataSource } from "typeorm"
-import { createState, State } from "./entity/State.js"
-import type { IState } from "../entities/State"
+import { createState, DBState } from "./entity/DBState.js"
+import type { State } from "../entities/State.js"
+import { createPlayer, DBPlayer } from "./entity/DBPlayer.js"
 
 const AppDataSource = new DataSource({
     type: "mysql",
@@ -9,7 +10,7 @@ const AppDataSource = new DataSource({
     username: "root",
     password: "test123",
     database: "blackhole",
-    entities: [State],
+    entities: [DBState, DBPlayer],
     synchronize: true,
     logging: false,
 })
@@ -23,14 +24,21 @@ try {
     console.log(error)
 }
 
-const stateRepository = AppDataSource.getRepository(State);
+const stateRepository = AppDataSource.getRepository<DBState>(DBState);
 
-export async function writeState(state: IState) {
-    await stateRepository.save(createState(state))
+export async function writeState(state: State) {
+    const players = [...state.players.values()].map(player => createPlayer(player))
+    for (const player of players) {
+        await AppDataSource.manager.save(player)
+    }
+    await AppDataSource.manager.save(createState({ ...state, players, upgrades: state.upgrades.toArray() }))
 }
 
-export async function getState(channelId: string) {
-    return await stateRepository.findOneBy({
-        channelId
+export async function getState(guildId: string) {
+    return await stateRepository.findOne({
+        where: { guildId: guildId },
+        relations: {
+            players: true,
+        },
     })
 }

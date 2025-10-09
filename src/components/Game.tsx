@@ -2,8 +2,7 @@ import { useGameContext } from "../hooks/usePlayers"
 import useAnimationFrame from "../hooks/useAnimationFrame"
 import useWindowSize from "../hooks/useWindowSize";
 import React, { useRef, useEffect } from 'react';
-
-const SCALE = 4;
+import { R, SCALE } from '../core/constants'
 
 export const Game = () => {
     const { room } = useGameContext()
@@ -16,6 +15,10 @@ export const Game = () => {
     }, [room]);
 
     useAnimationFrame((deltaTime) => {
+        const state = roomRef.current?.state;
+        if (!state?.spawns) {
+            return;
+        }
         const [width, height] = size;
         const canvas = elementRef.current;
         if (!canvas) return;
@@ -29,26 +32,22 @@ export const Game = () => {
         ctx.fillRect(0, 0, width, height);
         ctx.scale(1 / SCALE, 1 / SCALE);
         ctx.translate(width / 2, height / 2)
-        const state = roomRef.current?.state;
-        if (state?.spawns) {
-            ctx.fillStyle = 'red';
-            for (const s of state.spawns.values()) {
-                ctx.beginPath();
-                ctx.ellipse(s.x, s.y, 10, 10, 0, 0, 2 * Math.PI);
-                ctx.fill();
-            }
-
-            ctx.fillStyle = '#3e1c00';
+        ctx.fillStyle = 'red';
+        for (const s of state.spawns.values()) {
             ctx.beginPath();
-            ctx.ellipse(0, 0, state.r, state.r, 0, 0, 2 * Math.PI);
+            ctx.ellipse(s.x, s.y, 10, 10, 0, 0, 2 * Math.PI);
             ctx.fill();
-            ctx.fillStyle = 'white';
-            ctx.font = '72px monospace'
-            const text = `${state.m}`;
-            const textDim = ctx.measureText(text);
-            ctx.fillText(text, -textDim.width / 2, -height / SCALE)
         }
+
+        ctx.fillStyle = '#3e1c00';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, R, R, 0, 0, 2 * Math.PI);
+        ctx.fill();
+
         ctx.resetTransform();
+        ctx.fillStyle = 'white';
+        ctx.font = '20px monospace'
+        ctx.fillText(`${state.m}kg`, 4, 24)
     });
 
     function handleClick(e: React.MouseEvent<HTMLCanvasElement>) {
